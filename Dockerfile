@@ -1,21 +1,9 @@
 # syntax=docker/dockerfile:1.4
 
 # ============================================================
-# Stage 1: Build frontend assets (Vite) — outputs to public/build
+# Production PHP 8.2 + Apache image for 3D Cafe POS
 # ============================================================
-FROM node:20-alpine AS node-builder
-WORKDIR /app
-COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
-COPY vite.config.js ./
-COPY resources ./resources
-COPY public ./public
-RUN npm run build 2>/dev/null || true
-
-# ============================================================
-# Stage 2: Production PHP 8.2 + Apache image
-# ============================================================
-FROM php:8.2-apache AS final
+FROM php:8.2-apache
 
 LABEL maintainer="3D Cafe POS"
 LABEL description="3D Cafe POS — Laravel 10 on PHP 8.2 + Apache"
@@ -72,7 +60,6 @@ RUN { \
         echo 'opcache.revalidate_freq=2'; \
         echo 'opcache.validate_timestamps=0'; \
         echo 'opcache.save_comments=1'; \
-        echo 'opcache.fast_shutdown=1'; \
         echo 'display_errors=Off'; \
         echo 'log_errors=On'; \
         echo 'error_log=/dev/stderr'; \
@@ -90,9 +77,6 @@ RUN composer install --no-dev --optimize-autoloader --no-scripts --prefer-dist \
 
 # Copy the rest of the application
 COPY . .
-
-# Bring in built frontend assets from stage 1
-COPY --from=node-builder /app/public/build ./public/build
 
 # Writable directories (Laravel requires these)
 RUN chown -R www-data:www-data /var/www/html \
