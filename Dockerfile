@@ -28,12 +28,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install -j$(nproc) \
         pdo_mysql \
         mbstring \
-        gd \
-        intl \
-        zip \
-        bcmath \
         opcache \
-        curl \
     && a2enmod rewrite headers \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
