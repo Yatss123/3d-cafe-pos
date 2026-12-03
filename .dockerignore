@@ -1,0 +1,40 @@
+# Laravel
+/vendor
+/node_modules
+/public/hot
+/public/storage
+/storage/*.key
+/storage/logs/*.log
+/storage/framework/cache/*.php
+/storage/framework/sessions/*
+/storage/framework/views/*.php
+/bootstrap/cache/*.php
+.env
+.env.*
+!.env.example
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+
+# Git & IDE
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+.fleet
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+render.yaml
+
+# Tests & docs
+/tests
+/.trae
+/README.md
+
+# OS
+.DS_Store
+Thumbs.db

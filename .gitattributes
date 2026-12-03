@@ -1,0 +1,20 @@
+# Auto-detect text files and normalize line endings to LF on commit.
+* text=auto eol=lf
+
+# Shell scripts MUST use LF (CRLF breaks bash on Linux containers).
+*.sh text eol=lf
+
+# Windows-specific files keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files — do not modify line endings.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary

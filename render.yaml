@@ -1,0 +1,73 @@
+# Render Blueprint for 3D Cafe POS
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Usage:
+#   1. Push this repo to GitHub.
+#   2. In Render, create a new "Blueprint" from this repo.
+#   3. Render will auto-create the web service below.
+#   4. Fill in the placeholder env values (APP_KEY, DB_*) in the Render dashboard.
+
+services:
+  - type: web
+    name: 3d-cafe-pos
+    runtime: docker
+    region: oregon  # change to your preferred region
+    plan: free      # free tier (sleeps after 15 min inactivity)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+
+    # Render injects $PORT; Apache listens on 80 internally but Render
+    # routes external traffic to the container on $PORT. We use
+    # APACHE_LISTEN=80 and rely on Render's port mapping.
+    # If you prefer, override CMD to listen on $PORT — see README.
+
+    envVars:
+      # --- Application ---
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://3d-cafe-pos.onrender.com   # <-- replace with your Render URL
+      - key: APP_KEY
+        generateValue: false   # set manually in dashboard (base64:... from `php artisan key:generate --show`)
+        sync: false
+
+      # --- Logging (stderr -> Render logs) ---
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: debug
+
+      # --- Sessions & Cache ---
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_LIFETIME
+        value: "120"
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_DRIVER
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+
+      # --- Database (TiDB Cloud Starter — MySQL 8 compatible) ---
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false   # set in dashboard (e.g. gateway01.us-west-2.prod.aws.tidbcloud.com)
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
+
+      # --- Mail (optional — leave as log for testing) ---
+      - key: MAIL_MAILER
+        value: log

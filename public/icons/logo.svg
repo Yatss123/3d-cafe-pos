@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="120" height="90" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Steam / 3D -->
+  <path d="M42 18 C 38 26, 46 28, 42 36" />
+  <path d="M58 14 C 54 22, 62 24, 58 32" />
+  <path d="M74 18 C 70 26, 78 28, 74 36" />
+  <!-- Saucer -->
+  <ellipse cx="60" cy="74" rx="42" ry="7" />
+  <!-- Cup body -->
+  <path d="M22 40 L26 68 C27 73, 93 73, 94 68 L98 40 Z" />
+  <!-- Handle -->
+  <path d="M98 46 C 112 46, 112 64, 98 64" />
+</svg>
