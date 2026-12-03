@@ -6,12 +6,10 @@ FROM php:8.2-apache
 LABEL maintainer="3D Cafe POS"
 LABEL description="3D Cafe POS — Laravel 10 on PHP 8.2 + Apache"
 
-# Prevent interactive prompts
 ENV DEBIAN_FRONTEND=noninteractive \
     COMPOSER_ALLOW_SUPERUSER=1 \
     COMPOSER_NO_INTERACTION=1 \
-    APACHE_DOCUMENT_ROOT=/var/www/html/public \
-    TERM=xterm
+    APACHE_DOCUMENT_ROOT=/var/www/html/public
 
 # Install system dependencies + PHP extensions
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -46,11 +44,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Set Apache document root and rewrite
+# Set Apache document root
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
-# PHP production config (opcache + security)
+# PHP production config
 RUN { \
         echo 'opcache.memory_consumption=128'; \
         echo 'opcache.interned_strings_buffer=8'; \
@@ -68,7 +66,7 @@ RUN { \
 
 WORKDIR /var/www/html
 
-# Copy composer files and install dependencies (optimized, no dev)
+# Copy composer files and install dependencies
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --optimize-autoloader --no-scripts --prefer-dist \
     && composer clear-cache
@@ -76,11 +74,11 @@ RUN composer install --no-dev --optimize-autoloader --no-scripts --prefer-dist \
 # Copy the rest of the application
 COPY . .
 
-# Writable directories (Laravel requires these)
+# Writable directories
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Entrypoint script: runs migrations (safe) + caches config + starts Apache
+# Entrypoint script
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 RUN chmod +x /usr/local/bin/docker-entrypoint
 
