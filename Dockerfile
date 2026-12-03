@@ -3,41 +3,32 @@
 # ============================================================
 FROM php:8.2-apache
 
-LABEL maintainer="3D Cafe POS"
-LABEL description="3D Cafe POS — Laravel 10 on PHP 8.2 + Apache"
-
 ENV DEBIAN_FRONTEND=noninteractive \
     COMPOSER_ALLOW_SUPERUSER=1 \
     COMPOSER_NO_INTERACTION=1 \
     APACHE_DOCUMENT_ROOT=/var/www/html/public
 
-# Install system dependencies + PHP extensions
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libzip-dev \
         libpng-dev \
         libjpeg-dev \
         libfreetype6-dev \
         libicu-dev \
-        libxml2-dev \
         libonig-dev \
-        libcurl4-openssl-dev \
+        libxml2-dev \
         zip \
         unzip \
         ca-certificates \
         git \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
         pdo_mysql \
         mbstring \
-        exif \
-        pcntl \
-        bcmath \
         gd \
         intl \
         zip \
-        curl \
+        bcmath \
         opcache \
-    && a2enmod rewrite headers expires \
+    && a2enmod rewrite headers \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -49,20 +40,15 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
 # PHP production config
-RUN { \
-        echo 'opcache.memory_consumption=128'; \
-        echo 'opcache.interned_strings_buffer=8'; \
-        echo 'opcache.max_accelerated_files=10000'; \
-        echo 'opcache.revalidate_freq=2'; \
-        echo 'opcache.validate_timestamps=0'; \
-        echo 'opcache.save_comments=1'; \
-        echo 'display_errors=Off'; \
-        echo 'log_errors=On'; \
-        echo 'error_log=/dev/stderr'; \
-        echo 'memory_limit=256M'; \
-        echo 'upload_max_filesize=10M'; \
-        echo 'post_max_size=10M'; \
-    } > /usr/local/etc/php/conf.d/production.ini
+RUN echo 'opcache.memory_consumption=128' > /usr/local/etc/php/conf.d/production.ini \
+    && echo 'opcache.interned_strings_buffer=8' >> /usr/local/etc/php/conf.d/production.ini \
+    && echo 'opcache.max_accelerated_files=10000' >> /usr/local/etc/php/conf.d/production.ini \
+    && echo 'opcache.revalidate_freq=2' >> /usr/local/etc/php/conf.d/production.ini \
+    && echo 'opcache.validate_timestamps=0' >> /usr/local/etc/php/conf.d/production.ini \
+    && echo 'display_errors=Off' >> /usr/local/etc/php/conf.d/production.ini \
+    && echo 'log_errors=On' >> /usr/local/etc/php/conf.d/production.ini \
+    && echo 'error_log=/dev/stderr' >> /usr/local/etc/php/conf.d/production.ini \
+    && echo 'memory_limit=256M' >> /usr/local/etc/php/conf.d/production.ini
 
 WORKDIR /var/www/html
 
